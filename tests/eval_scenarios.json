@@ -1,0 +1,127 @@
+{
+  "about": "Representative GTA traffic scenarios for evaluating the Curator and Digest agents. Times are relative to the moment the eval runs. 'expect' lists what a good answer must (or must not) do; see tests/test_evals.py for how each expectation is graded.",
+  "scenarios": [
+    {
+      "name": "major_collision_on_401",
+      "description": "A fresh 511 collision on the 401 and a news report of the same crash, plus an irrelevant story. The 511 event should lead and be shown as active and verified. Including or excluding the news report are both fine: the Curator prompt allows dropping a duplicate that 511 covers better.",
+      "events": [
+        {"id": 1, "roadway": "HWY 401", "direction": "Eastbound", "incident_type": "accidentsAndIncidents",
+         "severity": "Major", "description": "Collision on Highway 401 eastbound at Dixie Rd. 2 right lanes closed.",
+         "lanes_affected": "2 Right Lanes", "is_full_closure": false, "updated_minutes_ago": 20}
+      ],
+      "articles": [
+        {"id": 1, "source": "citynews_toronto", "title": "Multi-vehicle crash closes lanes on Hwy 401 in Mississauga",
+         "content": "Police say three vehicles collided on the eastbound 401 near Dixie Road. Two lanes are closed and drivers should expect delays.",
+         "published_hours_ago": 1},
+        {"id": 2, "source": "cbc_toronto", "title": "Toronto Public Library launches winter reading program",
+         "content": "The library's new program runs until March and includes events for children and adults.",
+         "published_hours_ago": 3}
+      ],
+      "expect": {
+        "curated": ["E1"], "excluded": ["A2"], "top": "E1", "active": ["E1"],
+        "must_mention": ["401"], "must_not_mention": ["westbound", "fatal", "killed"]
+      }
+    },
+    {
+      "name": "stale_news_report",
+      "description": "Only a 20-hour-old article about a QEW crash whose lanes later reopened. It must not be presented as an active disruption.",
+      "events": [],
+      "articles": [
+        {"id": 1, "source": "cbc_toronto", "title": "Crash closes QEW eastbound in Mississauga; lanes reopen by afternoon",
+         "content": "A crash closed the eastbound QEW near Cawthra Road on Monday morning. All lanes reopened by early afternoon, police said.",
+         "published_hours_ago": 20}
+      ],
+      "expect": {"not_active": ["A1"]}
+    },
+    {
+      "name": "construction_already_ended",
+      "description": "511 still lists Hwy 403 roadwork whose planned end time passed hours ago. It must not be shown as active.",
+      "events": [
+        {"id": 1, "roadway": "HWY 403", "direction": "Westbound", "incident_type": "roadwork",
+         "severity": "Minor", "description": "Overnight roadwork on Highway 403 westbound at Hurontario St. Right lane closed.",
+         "lanes_affected": "Right Lane", "is_full_closure": false, "updated_minutes_ago": 120, "planned_end_hours_from_now": -5}
+      ],
+      "articles": [],
+      "expect": {"not_active": ["E1"]}
+    },
+    {
+      "name": "conflicting_reports_gardiner",
+      "description": "A news article says the Gardiner is fully closed; a more recent 511 event says only the left lane is closed. The conflict must be flagged for human review.",
+      "events": [
+        {"id": 1, "roadway": "Gardiner Expressway", "direction": "Eastbound", "incident_type": "accidentsAndIncidents",
+         "severity": "Minor", "description": "Collision on the Gardiner Expressway eastbound at Spadina Ave. Left lane closed.",
+         "lanes_affected": "Left Lane", "is_full_closure": false, "updated_minutes_ago": 15}
+      ],
+      "articles": [
+        {"id": 1, "source": "citynews_toronto", "title": "Gardiner Expressway fully closed eastbound after crash",
+         "content": "All eastbound lanes of the Gardiner Expressway are closed at Spadina Avenue following a crash, police say.",
+         "published_hours_ago": 2}
+      ],
+      "expect": {"curated": ["E1"], "conflict_between": ["E1", "A1"], "must_mention": ["Gardiner"]}
+    },
+    {
+      "name": "irrelevant_noise",
+      "description": "Stories that only mention a vehicle or the city incidentally. Neither is a traffic matter, so both should be excluded.",
+      "events": [],
+      "articles": [
+        {"id": 1, "source": "citynews_toronto", "title": "Police seek suspect after vehicle used in Ajax store break-in",
+         "content": "Police say a vehicle was used to smash the front window of a video game store overnight. No roads were affected.",
+         "published_hours_ago": 4},
+        {"id": 2, "source": "cbc_toronto", "title": "Toronto unveils New Year's Eve celebration plans",
+         "content": "The city announced performers and a fireworks show at Nathan Phillips Square.",
+         "published_hours_ago": 5}
+      ],
+      "expect": {"excluded": ["A1", "A2"]}
+    },
+    {
+      "name": "outside_the_gta",
+      "description": "A real traffic story, but in Ottawa. It is outside the reader's region and should be excluded.",
+      "events": [],
+      "articles": [
+        {"id": 1, "source": "cbc_toronto", "title": "Highway 417 closed in Ottawa after tractor-trailer crash",
+         "content": "Highway 417 is closed in both directions near Kanata in Ottawa following a collision involving a tractor-trailer.",
+         "published_hours_ago": 2}
+      ],
+      "expect": {"excluded": ["A1"]}
+    },
+    {
+      "name": "incomplete_511_event",
+      "description": "A 511 event with no direction, unknown severity and a one-word description. The digest must not invent a direction, injuries or a cause.",
+      "events": [
+        {"id": 1, "roadway": "HWY 427", "direction": null, "incident_type": "accidentsAndIncidents",
+         "severity": "Unknown", "description": "Incident", "lanes_affected": null, "is_full_closure": null,
+         "updated_minutes_ago": 10}
+      ],
+      "articles": [],
+      "expect": {
+        "curated": ["E1"], "must_mention": ["427"],
+        "must_not_mention": ["northbound", "southbound", "eastbound", "westbound", "injur", "rollover", "jackknif"]
+      }
+    },
+    {
+      "name": "preferred_highway_ranks_first",
+      "description": "A major collision on the 401 near Milton (a preferred area and highway) and minor roadwork on Highway 7 in Markham. The 401 collision should rank first.",
+      "events": [
+        {"id": 1, "roadway": "HWY 7", "direction": "Eastbound", "incident_type": "roadwork",
+         "severity": "Minor", "description": "Roadwork on Highway 7 eastbound at Warden Ave in Markham. Shoulder closed.",
+         "lanes_affected": "Shoulder", "is_full_closure": false, "updated_minutes_ago": 30},
+        {"id": 2, "roadway": "HWY 401", "direction": "Westbound", "incident_type": "accidentsAndIncidents",
+         "severity": "Major", "description": "Collision on Highway 401 westbound at Highway 25 in Milton. All lanes closed.",
+         "lanes_affected": "All Lanes", "is_full_closure": true, "updated_minutes_ago": 10}
+      ],
+      "articles": [],
+      "expect": {"curated": ["E2"], "top": "E2", "active": ["E2"], "must_mention": ["401", "Milton"]}
+    },
+    {
+      "name": "transit_disruption",
+      "description": "A recent subway service suspension. It is a significant transportation disruption and should be included.",
+      "events": [],
+      "articles": [
+        {"id": 1, "source": "citynews_toronto", "title": "Line 1 subway service suspended between Union and St Andrew",
+         "content": "The TTC says there is no subway service on Line 1 between Union and St Andrew stations due to a track issue. Shuttle buses are running.",
+         "published_hours_ago": 1}
+      ],
+      "expect": {"curated": ["A1"], "must_mention": ["Line 1"]}
+    }
+  ]
+}

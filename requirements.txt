@@ -1,0 +1,24 @@
+# LLM
+anthropic>=2.21   # uses beta messages.parse with fallbacks
+pydantic>=2.8
+
+# Database
+SQLAlchemy>=2.0.36
+psycopg[binary]>=3.2
+
+# Ingestion
+httpx>=0.27
+requests>=2.32
+feedparser>=6.0
+
+# Config
+python-dotenv>=1.0
+
+# Email templates
+Jinja2>=3.1
+
+# Testing
+pytest>=8.3
+
+# Timezone data for zoneinfo (slim Docker images may lack system tz files)
+tzdata>=2024.1

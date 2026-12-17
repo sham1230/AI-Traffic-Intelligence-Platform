@@ -1,0 +1,32 @@
+{#
+  Digest email (plain text), for mail clients that don't show HTML.
+  Same variables as digest_email.html. Not HTML-escaped (it's plain text).
+#}
+{{ draft.greeting }}
+
+{{ draft.intro }}
+
+Today at a glance: {{ digest.overview }}
+{% for section in digest.sections %}
+
+{{ section.title | upper }}
+{{ "-" * section.title | length }}
+{% for entry in section.entries %}
+[{{ status_labels[entry.status][0] }} / {{ entry.severity }}] {{ entry.headline }}
+  {{ entry.summary }}
+{% for source in entry.sources %}
+  Source: {{ source.label }} <{{ source.url }}>
+{% endfor %}
+{% endfor %}
+{% endfor %}
+{% if digest.review_notes %}
+
+WORTH DOUBLE-CHECKING
+{% for note in digest.review_notes %}
+- {{ note }}
+{% endfor %}
+{% endif %}
+
+{{ draft.sign_off }}
+
+AI-written summary: always check https://511on.ca/ before you travel.

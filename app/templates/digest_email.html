@@ -1,0 +1,66 @@
+{#
+  Digest email (HTML). Rendered by app/services/process_email.py.
+  Variables: digest (TrafficDigest), draft (EmailDraft), status_labels.
+  Filter: local_time (UTC -> Toronto time).
+  Styles are inline because most email clients ignore <style> blocks.
+  Every {{ value }} is HTML-escaped automatically.
+#}
+<!DOCTYPE html>
+<html>
+<body style="margin:0;background:#f9fafb;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;">
+<div style="max-width:640px;margin:0 auto;padding:24px;background:#ffffff;">
+
+  <p style="font-size:15px;color:#101828;">{{ draft.greeting }}</p>
+  <p style="font-size:15px;line-height:1.5;color:#344054;">{{ draft.intro }}</p>
+
+  <div style="background:#f2f4f7;border-radius:6px;padding:12px 14px;font-size:14px;line-height:1.5;color:#101828;">
+    <strong>Today at a glance:</strong> {{ digest.overview }}
+  </div>
+
+  {% for section in digest.sections %}
+  <h2 style="font-size:18px;color:#101828;margin:24px 0 10px;">{{ section.title }}</h2>
+
+    {% for entry in section.entries %}
+    {% set label, colour = status_labels[entry.status] %}
+    {% set border = "#b42318" if entry.status == "active" and entry.severity == "high" else "#eaecf0" %}
+  <div style="border:1px solid {{ border }};border-left:4px solid {{ border }};border-radius:6px;padding:12px 14px;margin:0 0 12px;">
+    <div style="font-size:11px;font-weight:700;letter-spacing:.04em;color:{{ colour }};">
+      {{ label }} &middot; {{ entry.severity | upper }} SEVERITY
+    </div>
+    <div style="font-size:16px;font-weight:600;margin:4px 0 6px;color:#101828;">{{ entry.headline }}</div>
+    <div style="font-size:14px;line-height:1.5;color:#344054;">{{ entry.summary }}</div>
+    <div style="font-size:12px;color:#667085;margin-top:8px;">
+      {{ "Verified by Ontario 511" if entry.verified else "News report (not an official road status)" }}
+    </div>
+    <div style="font-size:12px;margin-top:4px;">
+      Sources:
+      {% for source in entry.sources %}
+      <a href="{{ source.url }}" style="color:#175cd3;">{{ source.label }}</a>
+      <span style="color:#667085;">({{ source.timestamp | local_time }})</span>{% if not loop.last %} &middot;{% endif %}
+      {% endfor %}
+    </div>
+  </div>
+    {% endfor %}
+  {% endfor %}
+
+  {% if digest.review_notes %}
+  <div style="background:#fffaeb;border:1px solid #fedf89;border-radius:6px;padding:12px 14px;margin-top:20px;">
+    <div style="font-weight:600;color:#b54708;margin-bottom:4px;">Worth double-checking</div>
+    <ul style="margin:0;padding-left:18px;font-size:13px;color:#344054;">
+      {% for note in digest.review_notes %}
+      <li>{{ note }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <p style="font-size:15px;color:#344054;margin-top:24px;">{{ draft.sign_off }}</p>
+
+  <p style="font-size:11px;color:#98a2b3;border-top:1px solid #eaecf0;padding-top:10px;margin-top:24px;">
+    Generated {{ digest.generated_at | local_time }} from Ontario 511, CBC Toronto and CityNews Toronto.
+    AI-written summary: always check <a href="https://511on.ca/" style="color:#98a2b3;">511on.ca</a> before you travel.
+  </p>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,56 @@
+# Run from the project root. Common commands:
+#
+#   docker compose -f app/docker/docker-compose.yml up -d --build      # database + daily scheduler
+#   docker compose -f app/docker/docker-compose.yml logs -f scheduler  # watch the scheduler
+#   docker compose -f app/docker/docker-compose.yml run --rm app run --dry-run   # one-off run
+#   docker compose -f app/docker/docker-compose.yml run --rm app audit           # recent runs
+#   docker compose -f app/docker/docker-compose.yml down               # stop (data is kept)
+
+x-app: &app
+  build:
+    context: ../..
+    dockerfile: Dockerfile
+  env_file:
+    - ../../.env
+  environment:
+    # Inside the compose network, Postgres is reachable as "db" on its internal port.
+    DATABASE_URL: postgresql+psycopg://traffic:traffic@db:5432/traffic_news
+  volumes:
+    - ../../output:/code/output   # digest previews appear in ./output on the host
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: traffic_news_db
+    environment:
+      POSTGRES_USER: traffic
+      POSTGRES_PASSWORD: traffic
+      POSTGRES_DB: traffic_news
+    ports:
+      - "127.0.0.1:5433:5432"   # this Mac only; host 5433 -> container 5432 (5432 is taken by a local Postgres)
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U traffic -d traffic_news"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  # Long-running: sleeps until DIGEST_TIME (Toronto) each day, then ingests, builds and emails.
+  scheduler:
+    <<: *app
+    container_name: traffic_news_scheduler
+    command: ["schedule"]
+    restart: unless-stopped
+
+  # One-off commands only (not started by `up`): docker compose ... run --rm app <command>
+  app:
+    <<: *app
+    profiles: ["manual"]
+
+volumes:
+  pgdata:
