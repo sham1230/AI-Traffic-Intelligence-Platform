@@ -228,8 +228,7 @@ def digest_draft(*entries, notes=()) -> DigestDraft:
 
 
 def email_draft() -> EmailDraft:
-    return EmailDraft(subject="GTA traffic: Hwy 401 EB lanes closed", greeting="Hi Sam,",
-                      intro="The 401 is the one to watch today.", sign_off="Drive safe!")
+    return EmailDraft(subject="GTA traffic: Hwy 401 EB lanes closed", greeting="Hi Sam,", sign_off="Drive safe!")
 
 
 def seed_db(session, with_event=True) -> tuple[datetime, list[str]]:

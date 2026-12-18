@@ -53,6 +53,9 @@ def print_audit(limit: int = 10) -> None:
 
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    # HTTP clients log every request URL at INFO, and the 511 API key travels in the URL.
+    for name in ("httpx", "httpx2"):
+        logging.getLogger(name).setLevel(logging.WARNING)
     parser = argparse.ArgumentParser(description="GTA Traffic Intelligence")
     parser.add_argument("command", choices=COMMANDS)
     parser.add_argument("--dry-run", action="store_true", help="with run/schedule: never send the email")

@@ -4,8 +4,6 @@
 #}
 {{ draft.greeting }}
 
-{{ draft.intro }}
-
 Today at a glance: {{ digest.overview }}
 {% for section in digest.sections %}
 

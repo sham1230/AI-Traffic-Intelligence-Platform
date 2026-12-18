@@ -113,5 +113,5 @@ def email_message(digest: TrafficDigest, profile: UserProfile) -> str:
     return (
         f"{_profile_block(profile)}\n\n"
         f"<digest>\n{to_json(digest_for_model)}\n</digest>\n\n"
-        "Write the subject, greeting, intro and sign-off for this digest email."
+        "Write the subject, greeting and sign-off for this digest email."
     )

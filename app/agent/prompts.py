@@ -3,7 +3,7 @@
 
 CURATOR_PROMPT_VERSION = "curator-v2"
 DIGEST_PROMPT_VERSION = "digest-v2"
-EMAIL_PROMPT_VERSION = "email-v2"
+EMAIL_PROMPT_VERSION = "email-v3"
 
 
 GROUND_RULES = """\
@@ -126,9 +126,6 @@ only the framing around it:
 day if nothing significant is active (for example "GTA traffic: Hwy 401 EB lanes closed near \
 Mississauga"). Do not overstate: if the top item is not active, do not make it sound current.
 - greeting: a short greeting using the reader's display_name.
-- intro: two or three friendly sentences that point the reader to what matters most for their \
-preferred areas and highways, based only on the digest. Do not introduce facts that are not in the \
-digest.
 - sign_off: one short closing line.
 
 Write plain text in these fields, no HTML or Markdown.

@@ -73,7 +73,9 @@ def fetch_events(client: httpx.Client | None = None) -> list[dict]:
 
     with nullcontext(client) if client else httpx.Client(timeout=config.HTTP_TIMEOUT_SECONDS) as http:
         response = http.get(EVENTS_URL, params={"key": api_key, "format": "json", "lang": "en"})
-    response.raise_for_status()  # an invalid key comes back as HTTP 400
+    if response.is_error:  # an invalid key comes back as HTTP 400
+        # Not raise_for_status(): its message includes the request URL, and the key is in the URL.
+        raise RuntimeError(f"Ontario 511 API returned HTTP {response.status_code}")
     return response.json()
 
 

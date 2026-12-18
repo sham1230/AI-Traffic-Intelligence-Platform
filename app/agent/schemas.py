@@ -175,7 +175,6 @@ class EmailDraft(BaseModel):
 
     subject: str
     greeting: str
-    intro: str
     sign_off: str
 
 

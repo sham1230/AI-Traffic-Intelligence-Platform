@@ -99,8 +99,9 @@ def test_511_missing_key_raises(monkeypatch):
 
 def test_511_invalid_key_raises(fake_511_key):
     client = make_client(lambda r: httpx.Response(400, text="<Error><Message>Invalid Key</Message></Error>"))
-    with pytest.raises(httpx.HTTPStatusError):
+    with pytest.raises(RuntimeError, match="HTTP 400") as exc:
         news3_scrape.extract(client=client)
+    assert "key=" not in str(exc.value)
 
 
 def test_511_unexpected_payload_raises():
